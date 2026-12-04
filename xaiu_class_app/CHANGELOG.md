@@ -1,5 +1,18 @@
 # 更新记录
 
+## v0.7.2
+
+### 调整
+
+- 改为强制登录：开屏后未登录只停在登录页（服务器未配置时提供本地兜底页）
+- 账号服务地址指向 https://lht574.cn
+
+### 新增文档
+
+- docs/oss-setup.md：阿里云 OSS 建桶与配置全流程
+- docs/email-setup.md：阿里云邮件推送 DirectMail 接入
+- 官网 Nginx 配置改为 lht574.cn/Xaiuclass/ 子路径部署
+
 ## v0.7.1
 
 ### 修复

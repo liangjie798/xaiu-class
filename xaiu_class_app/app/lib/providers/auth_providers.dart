@@ -54,23 +54,3 @@ class AuthNotifier extends Notifier<AuthState> {
 final NotifierProvider<AuthNotifier, AuthState> authProvider =
     NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
 
-/// 用户选择「先不登录」时记住，避免每次启动都挡在登录页。
-class AuthPromptNotifier extends Notifier<bool> {
-  static const String _key = 'auth.prompt_skipped';
-
-  @override
-  bool build() => ref.watch(sharedPreferencesProvider).getBool(_key) ?? false;
-
-  Future<void> skip() async {
-    await ref.read(sharedPreferencesProvider).setBool(_key, true);
-    state = true;
-  }
-
-  Future<void> reset() async {
-    await ref.read(sharedPreferencesProvider).remove(_key);
-    state = false;
-  }
-}
-
-final NotifierProvider<AuthPromptNotifier, bool> authPromptSkippedProvider =
-    NotifierProvider<AuthPromptNotifier, bool>(AuthPromptNotifier.new);

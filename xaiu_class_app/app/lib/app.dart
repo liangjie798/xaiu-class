@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
-import 'features/onboarding/onboarding_page.dart';
 import 'features/auth/login_page.dart';
+import 'features/auth/service_unavailable_page.dart';
+import 'features/onboarding/onboarding_page.dart';
 import 'features/permission/permission_dialog.dart';
-import 'features/splash/splash_page.dart';
 import 'features/shell/home_shell.dart';
+import 'features/splash/splash_page.dart';
 import 'providers/app_providers.dart';
 import 'providers/auth_providers.dart';
 
@@ -42,7 +44,7 @@ class XaiuClassApp extends ConsumerWidget {
   }
 }
 
-/// 冷启动先播启动动画，再进入路由闸门。
+/// 冷启动先播启动动画，再进入登录闸门。
 class AppBoot extends StatefulWidget {
   const AppBoot({super.key});
 
@@ -65,18 +67,32 @@ class _AppBootState extends State<AppBoot> {
   }
 }
 
-/// 启动后先判断是否登录：未登录且没跳过时停在登录页。
-class AuthGate extends ConsumerWidget {
+/// 启动后强制登录：未登录只允许停留在登录页。
+///
+/// 例外：服务器地址尚未配置时给出提示页，允许继续本地使用，
+/// 避免开发阶段把应用锁死。
+class AuthGate extends ConsumerStatefulWidget {
   const AuthGate({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends ConsumerState<AuthGate> {
+  bool _localOnly = false;
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    final skipped = ref.watch(authPromptSkippedProvider);
-    if (!auth.isLoggedIn && !skipped) {
-      return const LoginPage(showSkip: true);
+    if (auth.isLoggedIn || _localOnly) {
+      return const RootGate();
     }
-    return const RootGate();
+    if (AppConfig.apiBaseUrl.isEmpty) {
+      return ServiceUnavailablePage(
+        onContinueLocal: () => setState(() => _localOnly = true),
+      );
+    }
+    return const LoginPage();
   }
 }
 

@@ -13,7 +13,7 @@ abstract final class AppConfig {
 
   /// 账号服务地址（部署后填，例如 https://api.example.com）。
   /// 留空时登录页会提示「服务未配置」。
-  static const String apiBaseUrl = '';
+  static const String apiBaseUrl = 'https://lht574.cn';
 
   /// 应用名（收费版去校名化时改这里）。
   static const String appName = '西外课表';

@@ -37,6 +37,12 @@
 
 Nginx 反代示例见 deploy/nginx.conf，证书可用 certbot 申请。
 
+## 线上配置（lht574.cn）
+
+- 接口对外地址：https://lht574.cn/api/（Nginx 反代到 127.0.0.1:8080）
+- 邮件：阿里云 DirectMail，发信地址 noreply@mail.lht574.cn，SMTP 主机 smtpdm.aliyun.com
+- 详细步骤见仓库 docs/email-setup.md
+
 ## 安全要点
 
 - .env 不要提交，JWT_SECRET 至少 32 位随机
