@@ -7,6 +7,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/context_ext.dart';
 import '../../core/utils/date_text.dart';
 import '../../core/widgets/app_background.dart';
+import '../../data/local/edu_prefs.dart';
 import '../../core/widgets/pill_chip.dart';
 import '../../providers/app_providers.dart';
 import '../permission/permission_dialog.dart';
@@ -22,6 +23,7 @@ class SettingsPage extends ConsumerWidget {
     final courses = ref.watch(coursesProvider).valueOrNull ?? const <Course>[];
     final sampleCount =
         courses.where((course) => course.source == CourseSource.sample).length;
+    final backup = ref.watch(eduPrefsProvider).loadBackup();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -136,6 +138,18 @@ class SettingsPage extends ConsumerWidget {
               const SectionLabel(index: 4, title: '数据'),
               _Card(
                 children: <Widget>[
+                  if (backup != null) ...<Widget>[
+                    _Row(
+                      label: '恢复导入前的课表',
+                      value: dateOnlyIso(backup.at) +
+                          ' · ' +
+                          backup.count.toString() +
+                          ' 门',
+                      trailing: '恢复',
+                      onTap: () => _restoreBackup(context, ref, backup),
+                    ),
+                    _divider(context),
+                  ],
                   if (sampleCount > 0) ...<Widget>[
                     _Row(
                       label: '示例课程',
@@ -172,7 +186,7 @@ class SettingsPage extends ConsumerWidget {
                     onTap: () => showPermissionDialog(context),
                   ),
                   _divider(context),
-                  const _Row(label: '版本', value: '0.3.3'),
+                  const _Row(label: '版本', value: '0.4.0'),
                 ],
               ),
               const SizedBox(height: 20),
@@ -216,6 +230,46 @@ class SettingsPage extends ConsumerWidget {
         return '锁定冬季作息';
       case AppTemplateMode.summer:
         return '锁定夏季作息';
+    }
+  }
+
+  Future<void> _restoreBackup(
+    BuildContext context,
+    WidgetRef ref,
+    CourseBackup backup,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('恢复导入前的课表？'),
+        content: Text(
+          '将把课表恢复为 ' +
+              dateOnlyIso(backup.at) +
+              ' 备份的 ' +
+              backup.count.toString() +
+              ' 门课程，当前课表会被覆盖。',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('恢复'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await ref.read(coursesProvider.notifier).replaceAll(backup.courses);
+    await ref.read(eduPrefsProvider).clearBackup();
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('已恢复到导入前的课表')),
+      );
     }
   }
 
@@ -426,7 +480,7 @@ class SettingsPage extends ConsumerWidget {
         title: const Text('关于西外课表'),
         content: const SingleChildScrollView(
           child: Text(
-            '版本 0.3.3\n\n'
+            '版本 0.4.0\n\n'
             '一个为西安外事学院学生做的课表工具，非官方应用，与学校无隶属关系。\n\n'
             '本版本支持手动录入与正方教务导入；账号密码只在登录时使用，'
             '不保存、不上传，课表仅存在本机。\n\n'

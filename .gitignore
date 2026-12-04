@@ -25,3 +25,7 @@ xaiu_class_app/dist/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 第三方安装包 / 附件，绝不入库
+*.apk.*
+base.apk*

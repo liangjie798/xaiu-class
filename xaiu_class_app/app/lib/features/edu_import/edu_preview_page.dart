@@ -130,7 +130,7 @@ class _EduPreviewPageState extends ConsumerState<EduPreviewPage> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            '覆盖导入会先删除此前从教务导入的课程；手动添加的课程不受影响。',
+                            '导入前会自动备份当前课表；覆盖导入只删除此前从教务导入的课程，手动添加的课程不受影响。',
                             style: TextStyle(
                               fontSize: 10,
                               height: 1.5,
@@ -177,6 +177,8 @@ class _EduPreviewPageState extends ConsumerState<EduPreviewPage> {
   Future<void> _import({required bool replace}) async {
     setState(() => _importing = true);
     final all = await ref.read(coursesProvider.future);
+    // 导入前自动备份，误覆盖可以在「我的 → 数据」里恢复
+    await ref.read(eduPrefsProvider).saveBackup(all);
     final semester = ref.read(semesterProvider).valueOrNull;
     var base = all;
     if (replace && semester != null) {

@@ -126,7 +126,7 @@ class TodayPage extends ConsumerWidget {
               _WayTile(
                 icon: Icons.cloud_download_outlined,
                 title: '教务导入',
-                subtitle: '用学号密码登录正方教务，自动拉取本学期课表',
+                subtitle: '内置网页登录教务，点「识别导课」自动读取本学期课表',
                 highlight: true,
                 onTap: () => Navigator.pop(sheetContext, 'edu'),
               ),

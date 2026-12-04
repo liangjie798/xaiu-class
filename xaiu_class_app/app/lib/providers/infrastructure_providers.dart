@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xaiu_core/xaiu_core.dart';
 
+import '../data/local/edu_prefs.dart';
 import '../data/local/prefs_course_repository.dart';
 import '../data/local/prefs_semester_repository.dart';
 
@@ -14,6 +15,10 @@ final Provider<SharedPreferences> sharedPreferencesProvider =
 final Provider<CourseRepository> courseRepositoryProvider =
     Provider<CourseRepository>((ref) {
   return PrefsCourseRepository(ref.watch(sharedPreferencesProvider));
+});
+
+final Provider<EduPrefs> eduPrefsProvider = Provider<EduPrefs>((ref) {
+  return EduPrefs(ref.watch(sharedPreferencesProvider));
 });
 
 final Provider<SemesterRepository> semesterRepositoryProvider =
