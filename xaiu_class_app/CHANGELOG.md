@@ -1,5 +1,13 @@
 # 更新记录
 
+## v0.6.0
+
+### 新增
+
+- 极简文字启动动画（1.9s，字标淡入、细线展开、副标题浮现，最后淡出）
+- Android 12+ 系统 SplashScreen 配色与 Flutter 首屏一致，消除启动白屏
+- 更新源可配置为自有 OSS：设置 AppConfig.updateManifestUrl 后优先读 latest.json，失败再回退 GitHub
+
 ## v0.5.0
 
 ### 界面

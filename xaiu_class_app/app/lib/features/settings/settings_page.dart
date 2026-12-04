@@ -194,7 +194,7 @@ class SettingsPage extends ConsumerWidget {
                     onTap: () => checkForUpdate(context, ref, manual: true),
                   ),
                   _divider(context),
-                  const _Row(label: '版本', value: '0.5.0'),
+                  const _Row(label: '版本', value: '0.6.0'),
                 ],
               ),
               const SizedBox(height: 20),
@@ -488,7 +488,7 @@ class SettingsPage extends ConsumerWidget {
         title: const Text('关于西外课表'),
         content: const SingleChildScrollView(
           child: Text(
-            '版本 0.5.0\n\n'
+            '版本 0.6.0\n\n'
             '一个为西安外事学院学生做的课表工具，非官方应用，与学校无隶属关系。\n\n'
             '本版本支持手动录入与正方教务导入；账号密码只在登录时使用，'
             '不保存、不上传，课表仅存在本机。\n\n'

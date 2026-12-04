@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../../core/config/app_config.dart';
+
 /// GitHub 上的一个发布版本。
 class AppRelease {
   const AppRelease({
@@ -40,6 +42,12 @@ class UpdateService {
   final Dio _dio;
 
   Future<AppRelease?> latest() async {
+    if (AppConfig.updateManifestUrl.isNotEmpty) {
+      final fromOwn = await _fromManifest();
+      if (fromOwn != null) {
+        return fromOwn;
+      }
+    }
     try {
       final response = await _dio.get<Map<String, dynamic>>(
         '/repos/' + repo + '/releases/latest',
@@ -73,6 +81,36 @@ class UpdateService {
       );
     } on DioException {
       return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 从自有 OSS 上的 latest.json 读取更新信息。
+  Future<AppRelease?> _fromManifest() async {
+    try {
+      final response = await Dio().get<Map<String, dynamic>>(
+        AppConfig.updateManifestUrl,
+        options: Options(
+          responseType: ResponseType.json,
+          receiveTimeout: const Duration(seconds: 10),
+        ),
+      );
+      final data = response.data;
+      if (data == null) {
+        return null;
+      }
+      final version = (data['version'] ?? '').toString();
+      if (version.isEmpty) {
+        return null;
+      }
+      return AppRelease(
+        version: version,
+        tag: 'v' + version,
+        notes: (data['notes'] ?? '').toString(),
+        pageUrl: (data['page_url'] ?? '').toString(),
+        downloadUrl: data['url']?.toString(),
+      );
     } catch (_) {
       return null;
     }

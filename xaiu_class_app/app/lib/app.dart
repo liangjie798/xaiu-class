@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'features/permission/permission_dialog.dart';
+import 'features/splash/splash_page.dart';
 import 'features/shell/home_shell.dart';
 import 'providers/app_providers.dart';
 
@@ -34,7 +35,30 @@ class XaiuClassApp extends ConsumerWidget {
         // ignore: deprecated_member_use
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const RootGate(),
+      home: const AppBoot(),
+    );
+  }
+}
+
+/// 冷启动先播启动动画，再进入路由闸门。
+class AppBoot extends StatefulWidget {
+  const AppBoot({super.key});
+
+  @override
+  State<AppBoot> createState() => _AppBootState();
+}
+
+class _AppBootState extends State<AppBoot> {
+  bool _ready = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 420),
+      switchInCurve: Curves.easeOutCubic,
+      child: _ready
+          ? const RootGate()
+          : SplashPage(onFinished: () => setState(() => _ready = true)),
     );
   }
 }
