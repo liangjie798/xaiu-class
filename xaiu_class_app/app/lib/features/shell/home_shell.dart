@@ -17,14 +17,55 @@ class HomeShell extends ConsumerWidget {
     final tab = ref.watch(homeTabProvider);
     return Scaffold(
       backgroundColor: context.pageBottomColor,
-      body: IndexedStack(
-        index: tab,
-        children: const <Widget>[TodayPage(), TimetablePage(), SettingsPage()],
-      ),
+      body: _AnimatedTabStack(index: tab),
       bottomNavigationBar: _FloatingNav(
         index: tab,
         onChanged: (value) => ref.read(homeTabProvider.notifier).state = value,
       ),
+    );
+  }
+}
+
+/// 三个 Tab 常驻，切换时交叉淡入 + 轻微缩放，保留滚动位置。
+class _AnimatedTabStack extends StatelessWidget {
+  const _AnimatedTabStack({required this.index});
+
+  final int index;
+
+  static const List<Widget> _pages = <Widget>[
+    TodayPage(),
+    TimetablePage(),
+    SettingsPage(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: <Widget>[
+        for (var i = 0; i < _pages.length; i++)
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: i != index,
+              child: ExcludeSemantics(
+                excluding: i != index,
+                child: AnimatedOpacity(
+                  opacity: i == index ? 1 : 0,
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedScale(
+                    scale: i == index ? 1 : 0.985,
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOutCubic,
+                    child: TickerMode(
+                      enabled: i == index,
+                      child: _pages[i],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -93,8 +134,9 @@ class _NavItem extends StatelessWidget {
       onTap: onTap,
       child: Center(
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 12, vertical: 9),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFEFF5FF) : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
@@ -107,17 +149,23 @@ class _NavItem extends StatelessWidget {
                 size: 20,
                 color: selected ? AppPalette.primary : context.faintTextColor,
               ),
-              if (selected) ...<Widget>[
-                const SizedBox(width: 6),
-                Text(
-                  item.label,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppPalette.primary,
-                  ),
-                ),
-              ],
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                child: selected
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 6),
+                        child: Text(
+                          item.label,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppPalette.primary,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
             ],
           ),
         ),

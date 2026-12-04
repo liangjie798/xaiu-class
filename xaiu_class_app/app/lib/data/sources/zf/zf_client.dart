@@ -5,6 +5,7 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 
 import 'zf_crypto.dart';
 import 'zf_exception.dart';
+import 'zf_http.dart';
 import 'zf_parser.dart';
 
 /// 正方 V9 教务客户端。
@@ -23,7 +24,7 @@ class ZfClient {
   String? _studentId;
 
   static Dio _buildDio(String baseUrl) {
-    return Dio(
+    final Dio dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
         connectTimeout: const Duration(seconds: 15),
@@ -40,6 +41,9 @@ class ZfClient {
         },
       ),
     );
+    // 系统 DNS 失败时改走公共 DNS 解析，URL 与证书校验仍然针对原域名。
+    dio.httpClientAdapter = ZfHttpAdapter();
+    return dio;
   }
 
   bool get isLoggedIn => _studentId != null;
@@ -197,6 +201,14 @@ class ZfClient {
       return const ZfException(ZfErrorKind.network, '连接教务系统超时，请检查网络');
     }
     if (error.type == DioExceptionType.connectionError) {
+      if (message.contains('host lookup')) {
+        return const ZfException(
+          ZfErrorKind.network,
+          '域名解析失败，已尝试公共 DNS 兜底仍不通',
+          detail: '请检查手机「私人 DNS / 安全 DNS」设置，'
+              '或确认校园网已完成认证；也可以先用浏览器打开一次教务系统',
+        );
+      }
       return ZfException(
         ZfErrorKind.network,
         '连不上教务系统，可能需要校园网',
