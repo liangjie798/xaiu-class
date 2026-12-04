@@ -11,7 +11,10 @@ import '../../providers/auth_providers.dart';
 import 'otp_page.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.showSkip = false});
+
+  /// 开屏后自动展示时，允许用户先跳过（服务未部署或暂不想登录）。
+  final bool showSkip;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -61,6 +64,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                     const SizedBox(width: 12),
                     const PillChip(text: '账号'),
+                    const Spacer(),
+                    if (widget.showSkip)
+                      TextButton(
+                        onPressed: _skip,
+                        child: Text(
+                          '先不登录',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: context.secondaryTextColor,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -158,6 +173,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _skip() async {
+    await ref.read(authPromptSkippedProvider.notifier).skip();
+    if (!mounted) {
+      return;
+    }
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).maybePop();
+    }
   }
 
   Future<void> _sendCode() async {

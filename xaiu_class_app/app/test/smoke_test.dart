@@ -56,8 +56,9 @@ void main() {
     await tester.pumpWidget(widget);
     await tester.pumpAndSettle();
 
-    expect(find.text('西外课表'), findsOneWidget);
-    expect(find.text('开始使用'), findsOneWidget);
+    // 开屏动画结束后先到登录页（可跳过）
+    expect(find.text('登录'), findsWidgets);
+    expect(find.text('先不登录'), findsOneWidget);
   });
 
   testWidgets('周课表把课程渲染到正确位置', (tester) async {
@@ -89,6 +90,7 @@ void main() {
     final widget = await _bootstrap(
       <String, Object>{
         'settings.onboarding_done': true,
+        'auth.prompt_skipped': true,
         'semester.v1': _semesterJson,
         'courses.v1': jsonEncode(<Map<String, Object?>>[
           <String, Object?>{

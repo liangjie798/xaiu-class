@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/auth/login_page.dart';
 import 'features/permission/permission_dialog.dart';
 import 'features/splash/splash_page.dart';
 import 'features/shell/home_shell.dart';
 import 'providers/app_providers.dart';
+import 'providers/auth_providers.dart';
 
 class XaiuClassApp extends ConsumerWidget {
   const XaiuClassApp({super.key});
@@ -57,9 +59,24 @@ class _AppBootState extends State<AppBoot> {
       duration: const Duration(milliseconds: 420),
       switchInCurve: Curves.easeOutCubic,
       child: _ready
-          ? const RootGate()
+          ? const AuthGate()
           : SplashPage(onFinished: () => setState(() => _ready = true)),
     );
+  }
+}
+
+/// 启动后先判断是否登录：未登录且没跳过时停在登录页。
+class AuthGate extends ConsumerWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.watch(authProvider);
+    final skipped = ref.watch(authPromptSkippedProvider);
+    if (!auth.isLoggedIn && !skipped) {
+      return const LoginPage(showSkip: true);
+    }
+    return const RootGate();
   }
 }
 

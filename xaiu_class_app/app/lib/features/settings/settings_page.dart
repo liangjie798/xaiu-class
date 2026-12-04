@@ -9,6 +9,7 @@ import '../../core/utils/date_text.dart';
 import '../../core/widgets/app_background.dart';
 import '../../data/local/edu_prefs.dart';
 import '../../core/widgets/pill_chip.dart';
+import '../../providers/app_info_provider.dart';
 import '../../providers/app_providers.dart';
 import '../../providers/auth_providers.dart';
 import '../auth/login_page.dart';
@@ -28,6 +29,7 @@ class SettingsPage extends ConsumerWidget {
         courses.where((course) => course.source == CourseSource.sample).length;
     final backup = ref.watch(eduPrefsProvider).loadBackup();
     final auth = ref.watch(authProvider);
+    final version = ref.watch(appVersionProvider).valueOrNull ?? '—';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -230,12 +232,12 @@ class SettingsPage extends ConsumerWidget {
                   _divider(context),
                   _Row(
                     label: '检查更新',
-                    value: '当前 0.5.0',
+                    value: '当前 ' + version,
                     trailing: '检查',
                     onTap: () => checkForUpdate(context, ref, manual: true),
                   ),
                   _divider(context),
-                  const _Row(label: '版本', value: '0.7.0'),
+                  _Row(label: '版本', value: version),
                 ],
               ),
               const SizedBox(height: 20),
