@@ -55,7 +55,7 @@ class ZfClient {
   }) async {
     try {
       final loginPage = await _dio.get<String>(
-        '/jwglxt/xtgl/login_slogin.html',
+        '/xtgl/login_slogin.html',
       );
       _guardCas(loginPage);
       final html = loginPage.data ?? '';
@@ -68,7 +68,7 @@ class ZfClient {
       }
 
       final keyResponse = await _dio.get<String>(
-        '/jwglxt/xtgl/login_getPublicKey.html',
+        '/xtgl/login_getPublicKey.html',
         queryParameters: <String, String>{
           'time': DateTime.now().millisecondsSinceEpoch.toString(),
         },
@@ -85,7 +85,7 @@ class ZfClient {
 
       final encrypted = zfEncryptPassword(password, modulus, exponent);
       final response = await _dio.post<String>(
-        '/jwglxt/xtgl/login_slogin.html',
+        '/xtgl/login_slogin.html',
         data: <String, String>{
           'csrftoken': token,
           'yhm': studentId,
@@ -100,9 +100,18 @@ class ZfClient {
       _guardCas(response);
       final location = response.headers.value('location') ?? '';
       final body = response.data ?? '';
-      if (location.contains('index_initMenu') || location.contains('/xtgl/index')) {
+      if (location.contains('index_initMenu') ||
+          location.contains('/xtgl/index') ||
+          location.contains('/xtgl/index_initMenu')) {
         _studentId = studentId;
         return;
+      }
+      if (location.contains('ca.xaiu.edu.cn')) {
+        throw const ZfException(
+          ZfErrorKind.casRequired,
+          '学校要求走统一身份认证，账号密码登录被拦截',
+          detail: '下一步会加 CAS 登录流程；当前可先用「手动录入」',
+        );
       }
       if (body.contains('kaptcha') || body.contains('验证码')) {
         throw const ZfException(
@@ -138,7 +147,7 @@ class ZfClient {
     }
     try {
       final response = await _dio.post<String>(
-        '/jwglxt/kbcx/xskbcx_cxXsgrkb.html',
+        '/kbcx/xskbcx_cxXsgrkb.html',
         queryParameters: <String, String>{
           'gnmkdm': 'N2151',
           'su': studentId,
@@ -183,8 +192,11 @@ class ZfClient {
 
   void _guardCas(Response<String> response) {
     final location = response.headers.value('location') ?? '';
+    final body = response.data ?? '';
     if (location.contains('ca.xaiu.edu.cn') ||
-        location.contains('/cas/login')) {
+        location.contains('/cas/login') ||
+        body.contains('统一身份认证登录') ||
+        body.contains('cas.xaiu.edu.cn')) {
       throw const ZfException(
         ZfErrorKind.casRequired,
         '学校启用了统一身份认证，当前版本还无法直接登录',

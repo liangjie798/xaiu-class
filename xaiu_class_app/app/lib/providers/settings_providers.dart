@@ -10,21 +10,28 @@ enum AppTemplateMode { auto, winter, summer }
 class AppSettings {
   const AppSettings({
     this.onboardingDone = false,
+    this.permissionAcknowledged = false,
     this.themeMode = AppThemeMode.system,
     this.templateMode = AppTemplateMode.auto,
   });
 
   final bool onboardingDone;
+
+  /// 是否已经看过「权限与数据说明」。
+  final bool permissionAcknowledged;
   final AppThemeMode themeMode;
   final AppTemplateMode templateMode;
 
   AppSettings copyWith({
     bool? onboardingDone,
+    bool? permissionAcknowledged,
     AppThemeMode? themeMode,
     AppTemplateMode? templateMode,
   }) {
     return AppSettings(
       onboardingDone: onboardingDone ?? this.onboardingDone,
+      permissionAcknowledged:
+          permissionAcknowledged ?? this.permissionAcknowledged,
       themeMode: themeMode ?? this.themeMode,
       templateMode: templateMode ?? this.templateMode,
     );
@@ -33,6 +40,7 @@ class AppSettings {
 
 class SettingsNotifier extends Notifier<AppSettings> {
   static const String _onboardingKey = 'settings.onboarding_done';
+  static const String _permissionKey = 'settings.permission_ack';
   static const String _themeKey = 'settings.theme_mode';
   static const String _templateKey = 'settings.template_mode';
 
@@ -43,6 +51,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final preferences = ref.watch(sharedPreferencesProvider);
     return AppSettings(
       onboardingDone: preferences.getBool(_onboardingKey) ?? false,
+      permissionAcknowledged: preferences.getBool(_permissionKey) ?? false,
       themeMode: _readTheme(preferences.getString(_themeKey)),
       templateMode: _readTemplate(preferences.getString(_templateKey)),
     );
@@ -51,6 +60,11 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> completeOnboarding() async {
     state = state.copyWith(onboardingDone: true);
     await _preferences.setBool(_onboardingKey, true);
+  }
+
+  Future<void> acknowledgePermissions() async {
+    state = state.copyWith(permissionAcknowledged: true);
+    await _preferences.setBool(_permissionKey, true);
   }
 
   Future<void> setThemeMode(AppThemeMode mode) async {

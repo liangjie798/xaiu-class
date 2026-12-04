@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/onboarding_page.dart';
+import 'features/permission/permission_dialog.dart';
 import 'features/shell/home_shell.dart';
 import 'providers/app_providers.dart';
 
@@ -39,12 +40,27 @@ class XaiuClassApp extends ConsumerWidget {
 }
 
 /// 首启引导与主界面之间的路由闸门。
-class RootGate extends ConsumerWidget {
+class RootGate extends ConsumerStatefulWidget {
   const RootGate({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends ConsumerState<RootGate> {
+  bool _permissionDialogScheduled = false;
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
+    ref.listen<AppSettings>(settingsProvider, (previous, next) {
+      if (next.onboardingDone && !next.permissionAcknowledged) {
+        _schedulePermissionDialog();
+      }
+    });
+    if (settings.onboardingDone && !settings.permissionAcknowledged) {
+      _schedulePermissionDialog();
+    }
     if (!settings.onboardingDone) {
       return const OnboardingPage();
     }
@@ -58,5 +74,22 @@ class RootGate extends ConsumerWidget {
       ),
       data: (value) => value == null ? const OnboardingPage() : const HomeShell(),
     );
+  }
+
+  void _schedulePermissionDialog() {
+    if (_permissionDialogScheduled) {
+      return;
+    }
+    _permissionDialogScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) {
+        return;
+      }
+      await showPermissionDialog(context);
+      if (!mounted) {
+        return;
+      }
+      await ref.read(settingsProvider.notifier).acknowledgePermissions();
+    });
   }
 }
