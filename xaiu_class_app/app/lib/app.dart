@@ -1,0 +1,62 @@
+// ignore: deprecated_member_use — Flutter 3.47+ 提示改用 material_ui 包；本项目保留 flutter/material 以兼容 3.24+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/theme/app_theme.dart';
+import 'features/onboarding/onboarding_page.dart';
+import 'features/shell/home_shell.dart';
+import 'providers/app_providers.dart';
+
+class XaiuClassApp extends ConsumerWidget {
+  const XaiuClassApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    return MaterialApp(
+      title: '西外课表',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: switch (settings.themeMode) {
+        AppThemeMode.system => ThemeMode.system,
+        AppThemeMode.light => ThemeMode.light,
+        AppThemeMode.dark => ThemeMode.dark,
+      },
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: const <Locale>[Locale('zh', 'CN')],
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        // ignore: deprecated_member_use — 本地化委托仍需从 flutter_localizations 引入
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        // ignore: deprecated_member_use
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const RootGate(),
+    );
+  }
+}
+
+/// 首启引导与主界面之间的路由闸门。
+class RootGate extends ConsumerWidget {
+  const RootGate({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    if (!settings.onboardingDone) {
+      return const OnboardingPage();
+    }
+    final semester = ref.watch(semesterProvider);
+    return semester.when(
+      loading: () => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      ),
+      error: (error, _) => Scaffold(
+        body: Center(child: Text('学期数据读取失败：$error')),
+      ),
+      data: (value) => value == null ? const OnboardingPage() : const HomeShell(),
+    );
+  }
+}

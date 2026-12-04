@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=2400, initial-scale=1">
+  <title>西外课表 · 前端概念总览</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <style>
+    html,
+    body {
+      width: 2400px;
+      height: 1500px;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      color: #101828;
+      background: #f3f6fb;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    }
+
+    .board {
+      position: relative;
+      width: 2400px;
+      height: 1500px;
+      overflow: hidden;
+      background:
+        radial-gradient(900px 650px at 94% -8%, rgba(55, 126, 242, 0.18), transparent 63%),
+        radial-gradient(780px 540px at 2% 108%, rgba(122, 90, 248, 0.08), transparent 66%),
+        radial-gradient(520px 420px at 76% 92%, rgba(242, 153, 74, 0.07), transparent 72%),
+        linear-gradient(135deg, #f8faff 0%, #f2f5fa 58%, #eef3fa 100%);
+    }
+
+    .board::before {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(34, 67, 112, 0.038) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 67, 112, 0.038) 1px, transparent 1px);
+      background-position: 0 0;
+      background-size: 96px 96px;
+      content: "";
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.18) 64%, transparent 100%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.18) 64%, transparent 100%);
+    }
+
+    .board::after {
+      position: absolute;
+      top: 328px;
+      left: 50%;
+      width: 2210px;
+      height: 1000px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(170, 191, 220, 0.34);
+      border-radius: 70px;
+      background: rgba(255, 255, 255, 0.24);
+      content: "";
+      -webkit-backdrop-filter: blur(1px);
+      backdrop-filter: blur(1px);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .orb.one {
+      top: -220px;
+      right: -150px;
+      width: 700px;
+      height: 700px;
+      border: 1px solid rgba(31, 111, 235, 0.1);
+      box-shadow:
+        0 0 0 82px rgba(31, 111, 235, 0.028),
+        0 0 0 190px rgba(31, 111, 235, 0.017);
+    }
+
+    .orb.two {
+      top: 620px;
+      left: -250px;
+      width: 510px;
+      height: 510px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: radial-gradient(circle at 45% 40%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+    }
+
+    .hero {
+      position: relative;
+      z-index: 2;
+      padding: 88px 150px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(145deg, #2f7cf4 0%, #1757c7 100%);
+      box-shadow: 0 13px 30px rgba(31, 111, 235, 0.22);
+    }
+
+    .brand-mark .icon {
+      width: 25px;
+      height: 25px;
+      stroke-width: 1.8;
+    }
+
+    .brand-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .brand-name {
+      color: #111b2e;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-kicker {
+      padding-left: 14px;
+      border-left: 1px solid rgba(91, 111, 139, 0.25);
+      color: #8b98aa;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+    }
+
+    .meta {
+      position: absolute;
+      top: 94px;
+      right: 150px;
+      display: flex;
+      align-items: flex-start;
+      gap: 38px;
+    }
+
+    .meta-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-label {
+      color: #a0aaba;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+    }
+
+    .meta-value {
+      color: #39465a;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: 0.6px;
+    }
+
+    .meta-block:last-child .meta-value {
+      color: #1f6feb;
+    }
+
+    .headline {
+      position: relative;
+      z-index: 2;
+      max-width: 1240px;
+      margin: 53px 0 0;
+      color: #101828;
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1.17;
+      letter-spacing: -3.7px;
+    }
+
+    .headline em {
+      position: relative;
+      color: #1d67dd;
+      font-style: normal;
+    }
+
+    .headline em::after {
+      position: absolute;
+      right: 2px;
+      bottom: 6px;
+      left: 3px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(31, 111, 235, 0.17);
+      content: "";
+      transform: rotate(-1deg);
+    }
+
+    .subhead {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      max-width: 950px;
+      margin-top: 20px;
+    }
+
+    .subhead .rule {
+      width: 30px;
+      height: 2px;
+      flex: 0 0 auto;
+      margin-top: 19px;
+      border-radius: 2px;
+      background: #1f6feb;
+    }
+
+    .subhead p {
+      margin: 0;
+      color: #6b7789;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.85;
+      letter-spacing: 0.1px;
+    }
+
+    .subhead p strong {
+      color: #344054;
+      font-weight: 700;
+    }
+
+    /* 手机陈列 */
+    .phones {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      gap: 54px;
+      margin-top: 43px;
+      padding: 0 116px;
+    }
+
+    .screen-card {
+      position: relative;
+      width: 412px;
+      flex: 0 0 412px;
+    }
+
+    .phone {
+      position: relative;
+      width: 412px;
+      height: 866px;
+      overflow: hidden;
+      border: 11px solid #0c1424;
+      border-radius: 56px;
+      background: #0c1424;
+      box-shadow:
+        0 46px 74px rgba(21, 41, 72, 0.24),
+        0 11px 25px rgba(21, 41, 72, 0.13),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .phone::before {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 190px;
+      border-radius: 44px 44px 0 0;
+      background: linear-gradient(128deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 42%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .phone::after {
+      position: absolute;
+      top: 190px;
+      right: -14px;
+      width: 2px;
+      height: 67px;
+      border-radius: 0 2px 2px 0;
+      background: #202b3c;
+      box-shadow: 0 84px 0 #202b3c;
+      content: "";
+    }
+
+    .phone img {
+      display: block;
+      width: 390px;
+      height: 844px;
+      border-radius: 45px;
+    }
+
+    .phone:nth-child(2) {
+      transform: translateY(0);
+    }
+
+    .screen-caption {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 57px;
+      padding: 20px 6px 0;
+    }
+
+    .screen-index {
+      display: grid;
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      place-items: center;
+      border: 1px solid rgba(31, 111, 235, 0.2);
+      border-radius: 9px;
+      color: #1f6feb;
+      background: rgba(255, 255, 255, 0.45);
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: 0.3px;
+    }
+
+    .caption-copy {
+      min-width: 0;
+    }
+
+    .caption-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: #243147;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      line-height: 1.3;
+    }
+
+    .caption-title span {
+      color: #9ba7b8;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 8px;
+      font-weight: 650;
+      letter-spacing: 1.45px;
+      text-transform: uppercase;
+    }
+
+    .caption-note {
+      margin-top: 4px;
+      color: #8a96a7;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+    }
+
+    /* 页脚 */
+    .footer {
+      position: absolute;
+      z-index: 4;
+      right: 150px;
+      bottom: 64px;
+      left: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 24px;
+      border-top: 1px solid rgba(145, 165, 193, 0.28);
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #8a97a9;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: 1.25px;
+      text-transform: uppercase;
+    }
+
+    .footer-left .divider {
+      width: 1px;
+      height: 12px;
+      background: rgba(132, 153, 181, 0.36);
+    }
+
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: #97a2b2;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 8px;
+      font-weight: 650;
+      letter-spacing: 0.7px;
+    }
+
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch i {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      border-radius: 50%;
+      background: var(--swatch);
+      box-shadow: 0 1px 4px rgba(20, 40, 70, 0.08);
+    }
+
+    .footer-right {
+      color: #a0aaba;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: 1.1px;
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    .footer-right b {
+      color: #6d7b8f;
+      font-weight: 700;
+    }
+
+    .concept-note {
+      position: absolute;
+      z-index: 3;
+      right: 150px;
+      top: 310px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #a0aaba;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+    }
+
+    .concept-note::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f79009;
+      content: "";
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17.5h2M14 17.5h2"/></symbol>
+      </defs>
+    </svg>
+
+    <header class="hero">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon"><use href="#i-calendar"/></svg></span>
+        <div class="brand-copy">
+          <span class="brand-name">西外课表</span>
+          <span class="brand-kicker">XAIU CLASS · VISUAL CONCEPT 2026</span>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="meta-block"><span class="meta-label">PRODUCT</span><span class="meta-value">校园课表工具</span></div>
+        <div class="meta-block"><span class="meta-label">PLATFORM</span><span class="meta-value">Android · 390 × 844</span></div>
+        <div class="meta-block"><span class="meta-label">VERSION</span><span class="meta-value">UI / 0.1</span></div>
+      </div>
+
+      <h1 class="headline">课表，<em>一眼就懂</em>。</h1>
+      <div class="subhead">
+        <span class="rule"></span>
+        <p>以「今天」为起点，把周课表、课程详情与手动录入串成一条清晰的使用路径。<strong>不联网，也不打扰。</strong></p>
+      </div>
+
+      <div class="concept-note">概念界面 · 非实际应用截图</div>
+    </header>
+
+    <section class="phones" aria-label="界面预览">
+      <article class="screen-card">
+        <div class="phone"><img src="output/01-today.png" alt="今日页面概念图"></div>
+        <div class="screen-caption">
+          <span class="screen-index">01</span>
+          <div class="caption-copy">
+            <div class="caption-title">今日 <span>Today</span></div>
+            <div class="caption-note">下一节课与今天的时间线</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-card">
+        <div class="phone"><img src="output/02-timetable.png" alt="周课表页面概念图"></div>
+        <div class="screen-caption">
+          <span class="screen-index">02</span>
+          <div class="caption-copy">
+            <div class="caption-title">周课表 <span>Timetable</span></div>
+            <div class="caption-note">一周全貌，一屏扫清</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-card">
+        <div class="phone"><img src="output/03-add-course.png" alt="添加课程页面概念图"></div>
+        <div class="screen-caption">
+          <span class="screen-index">03</span>
+          <div class="caption-copy">
+            <div class="caption-title">添加课程 <span>Add course</span></div>
+            <div class="caption-note">周次与节次，输入有迹可循</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="screen-card">
+        <div class="phone"><img src="output/04-course-detail.png" alt="课程详情页面概念图"></div>
+        <div class="screen-caption">
+          <span class="screen-index">04</span>
+          <div class="caption-copy">
+            <div class="caption-title">课程详情 <span>Course detail</span></div>
+            <div class="caption-note">从课表到信息，不多一步</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span>西外课表 · XI'AN INTERNATIONAL UNIVERSITY</span>
+        <span class="divider"></span>
+        <span>LOCAL-FIRST · NON-OFFICIAL</span>
+      </div>
+      <div class="palette" aria-label="设计色板">
+        <span class="swatch"><i style="--swatch:#1f6feb"></i>#1F6FEB</span>
+        <span class="swatch"><i style="--swatch:#12b76a"></i>#12B76A</span>
+        <span class="swatch"><i style="--swatch:#f79009"></i>#F79009</span>
+        <span class="swatch"><i style="--swatch:#f04438"></i>#F04438</span>
+        <span class="swatch"><i style="--swatch:#7a5af8"></i>#7A5AF8</span>
+      </div>
+      <div class="footer-right"><b>DESIGNED AROUND ONE QUESTION</b><br>今天上什么课？</div>
+    </footer>
+  </div>
+</body>
+</html>

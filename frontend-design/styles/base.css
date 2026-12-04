@@ -1,0 +1,389 @@
+/* 西外课表 · 前端概念稿共享样式 */
+:root {
+  --blue: #1f6feb;
+  --blue-700: #1557c0;
+  --blue-800: #0f47a1;
+  --blue-soft: #eef5ff;
+  --ink: #101828;
+  --ink-2: #344054;
+  --sub: #667085;
+  --muted: #98a2b3;
+  --line: #e7ebf2;
+  --line-soft: #eef1f6;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --green: #12b76a;
+  --green-soft: #e7f8f0;
+  --coral: #f04438;
+  --amber: #f79009;
+  --violet: #7a5af8;
+  --shadow-soft: 0 12px 34px rgba(30, 52, 86, 0.07);
+  --shadow-card: 0 4px 14px rgba(30, 52, 86, 0.035);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+html,
+body {
+  width: 390px;
+  height: 844px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  color: var(--ink);
+  background: var(--bg);
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.screen {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  overflow: hidden;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-sm {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-xs {
+  width: 13px;
+  height: 13px;
+}
+
+/* 状态栏 */
+.statusbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 23px 0 25px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1px;
+}
+
+.statusbar .time {
+  font-variant-numeric: tabular-nums;
+}
+
+.camera-dot {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #111827;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 12px;
+}
+
+.status-icons svg {
+  display: block;
+}
+
+.battery {
+  position: relative;
+  width: 22px;
+  height: 11px;
+  border: 1.4px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.95;
+}
+
+.battery::after {
+  position: absolute;
+  top: 2.4px;
+  right: -3.5px;
+  width: 1.6px;
+  height: 4.2px;
+  border-radius: 0 2px 2px 0;
+  background: currentColor;
+  content: "";
+}
+
+.battery::before {
+  position: absolute;
+  top: 1.7px;
+  left: 1.8px;
+  width: 13px;
+  height: 5.2px;
+  border-radius: 1.2px;
+  background: currentColor;
+  content: "";
+}
+
+/* 顶部通用留白 */
+.screen-pad {
+  padding-right: 18px;
+  padding-left: 18px;
+}
+
+.page-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+}
+
+.page-eyebrow .dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.top-header {
+  padding: 8px 18px 0;
+}
+
+.brand-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--sub);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.55px;
+}
+
+.brand-line .left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.brand-line .brand-mark {
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: 5px;
+  color: white;
+  background: var(--blue);
+}
+
+.brand-line .brand-mark svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 2.2;
+}
+
+.brand-line .right {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.15px;
+}
+
+.title-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 7px;
+}
+
+.title-row h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 31px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1px;
+}
+
+.title-row .date-sub {
+  margin-top: 5px;
+  color: var(--sub);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.round-action {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 1px;
+  place-items: center;
+  border: 1px solid rgba(31, 111, 235, 0.14);
+  border-radius: 15px;
+  color: var(--blue);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 6px 16px rgba(31, 111, 235, 0.1);
+}
+
+.round-action .icon {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.9;
+}
+
+.round-action.dark {
+  color: var(--ink-2);
+  background: white;
+  border-color: var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+/* 底部玻璃导航 */
+.tabbar {
+  position: absolute;
+  z-index: 20;
+  right: 16px;
+  bottom: 22px;
+  left: 16px;
+  display: flex;
+  height: 64px;
+  padding: 6px;
+  border: 1px solid rgba(226, 231, 239, 0.95);
+  border-radius: 23px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16px 36px rgba(25, 44, 74, 0.11);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 17px;
+  color: #98a2b3;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.tab .icon {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+
+.tab.active {
+  color: var(--blue);
+  background: var(--blue-soft);
+}
+
+.tab.active .icon {
+  stroke-width: 2;
+}
+
+.home-indicator {
+  position: absolute;
+  z-index: 21;
+  bottom: 8px;
+  left: 50%;
+  width: 132px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: #111827;
+  opacity: 0.88;
+}
+
+/* 通用卡片 */
+.surface {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.section-heading .label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.section-heading .label .count {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.section-heading .more {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--sub);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.section-heading .more .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* 仅用于调试和总览：关闭动画 */
+.no-motion,
+.no-motion * {
+  animation: none !important;
+  transition: none !important;
+}

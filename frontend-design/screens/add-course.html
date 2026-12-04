@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=390, initial-scale=1">
+  <title>西外课表 · 添加课程</title>
+  <link rel="stylesheet" href="../styles/base.css">
+  <style>
+    body {
+      background:
+        radial-gradient(330px 250px at 96% -70px, rgba(31, 111, 235, 0.12), transparent 72%),
+        radial-gradient(250px 200px at -16% 13%, rgba(122, 90, 248, 0.055), transparent 72%),
+        linear-gradient(180deg, #f8faff 0%, #f4f6fa 48%, #f5f7fa 100%);
+    }
+
+    .statusbar {
+      padding-right: 23px;
+      padding-left: 25px;
+    }
+
+    .add-topbar {
+      display: flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 18px;
+    }
+
+    .back-button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink-2);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 4px 11px rgba(31, 50, 80, 0.035);
+    }
+
+    .back-button .icon {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2;
+    }
+
+    .add-topbar .mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 10px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: #7d8798;
+      background: rgba(255, 255, 255, 0.6);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .add-topbar .mode::before {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #98a2b3;
+      content: "";
+    }
+
+    .add-topbar .cancel {
+      margin-left: auto;
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .add-intro {
+      padding: 2px 20px 0;
+    }
+
+    .add-intro h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 29px;
+      font-weight: 800;
+      line-height: 1.13;
+      letter-spacing: -1.1px;
+    }
+
+    .add-intro p {
+      margin: 5px 0 0;
+      color: var(--sub);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.05px;
+    }
+
+    .form-wrap {
+      padding: 12px 18px 108px;
+    }
+
+    .form-section {
+      margin-bottom: 15px;
+    }
+
+    .form-section:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 21px;
+      padding: 0 3px;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+    }
+
+    .section-label .index {
+      color: #aeb6c4;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 8px;
+      font-weight: 650;
+      letter-spacing: 0.8px;
+    }
+
+    .section-label .hint {
+      margin-left: auto;
+      color: #a5adba;
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.1px;
+    }
+
+    .form-card {
+      overflow: hidden;
+      border: 1px solid rgba(231, 235, 242, 0.98);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 7px 22px rgba(30, 52, 86, 0.045);
+    }
+
+    .field {
+      position: relative;
+      display: flex;
+      height: 50px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 14px;
+    }
+
+    .field + .field::before {
+      position: absolute;
+      top: 0;
+      right: 14px;
+      left: 14px;
+      height: 1px;
+      background: #f1f3f7;
+      content: "";
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #98a2b3;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.25px;
+    }
+
+    .required {
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: #2770d9;
+      background: #eef5ff;
+      font-size: 6.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .field-value {
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.25;
+      letter-spacing: -0.15px;
+    }
+
+    .field-value.placeholder {
+      color: #b1b9c6;
+      font-weight: 500;
+    }
+
+    /* 时间卡 */
+    .time-card {
+      padding: 12px 14px 12px;
+      border: 1px solid rgba(31, 111, 235, 0.16);
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 251, 255, 0.98) 100%);
+      box-shadow: 0 8px 22px rgba(31, 111, 235, 0.045);
+    }
+
+    .weekday-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-option {
+      display: flex;
+      height: 36px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      border-radius: 11px;
+      color: #8c96a7;
+      background: #f7f9fc;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .day-option .num {
+      color: #adb5c1;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 6px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .day-option.active {
+      color: #fff;
+      background: linear-gradient(145deg, #2f7cf4, #1b62d8);
+      box-shadow: 0 5px 12px rgba(31, 111, 235, 0.23);
+    }
+
+    .day-option.active .num {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .time-summary {
+      display: flex;
+      align-items: center;
+      height: 52px;
+      margin-top: 7px;
+      padding: 0 2px;
+      border-top: 1px solid #eef2f8;
+    }
+
+    .summary-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .summary-caption {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #929baa;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .summary-caption .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .summary-period {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: -0.15px;
+    }
+
+    .summary-period .icon {
+      width: 12px;
+      height: 12px;
+      color: #98a2b3;
+      stroke-width: 2;
+    }
+
+    .clock-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 9px;
+      border: 1px solid #e2ecfb;
+      border-radius: 9px;
+      color: #2c5d9e;
+      background: #f1f7ff;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 9px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.1px;
+    }
+
+    .clock-box .dash {
+      width: 6px;
+      height: 1px;
+      background: #a7c1e6;
+    }
+
+    .weather-hint {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 8px;
+      color: #9aa4b3;
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0.05px;
+    }
+
+    .weather-hint .icon {
+      width: 10px;
+      height: 10px;
+      color: #e79a24;
+      stroke-width: 2;
+    }
+
+    /* 周次卡 */
+    .week-card {
+      padding: 12px 14px;
+      border: 1px solid rgba(231, 235, 242, 0.98);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 7px 22px rgba(30, 52, 86, 0.04);
+    }
+
+    .week-mode {
+      display: grid;
+      height: 34px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 11px;
+      background: #f5f7fb;
+    }
+
+    .week-mode span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #8993a4;
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .week-mode span.active {
+      color: #1b62d8;
+      background: #fff;
+      box-shadow: 0 2px 7px rgba(31, 50, 80, 0.09);
+    }
+
+    .week-summary {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding: 0 2px;
+    }
+
+    .week-range-title {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: -0.2px;
+    }
+
+    .week-range-sub {
+      margin-top: 2px;
+      color: #9aa4b3;
+      font-size: 8px;
+      font-weight: 500;
+    }
+
+    .class-count {
+      color: #2770d9;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+
+    .week-strip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 26px;
+      margin-top: 6px;
+      padding: 0 2px;
+    }
+
+    .week-dot {
+      width: 12px;
+      height: 4px;
+      border-radius: 99px;
+      background: #dce8f9;
+    }
+
+    .week-dot.on {
+      background: #8fb9f4;
+    }
+
+    .week-dot.now {
+      position: relative;
+      background: var(--blue);
+      box-shadow: 0 0 0 2px rgba(31, 111, 235, 0.09);
+    }
+
+    .week-dot.now::before {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: var(--blue);
+      content: "";
+    }
+
+    .week-numbers {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2px;
+      color: #b2bac6;
+      font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+      font-size: 6px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .week-numbers .current {
+      color: var(--blue);
+      font-weight: 800;
+    }
+
+    .form-tip {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 12px 4px 0;
+      color: #9aa4b3;
+      font-size: 8px;
+      font-weight: 500;
+      line-height: 1.55;
+      letter-spacing: 0.05px;
+    }
+
+    .form-tip .icon {
+      flex: 0 0 auto;
+      width: 11px;
+      height: 11px;
+      margin-top: 1px;
+      color: #8ca1bd;
+      stroke-width: 1.9;
+    }
+
+    /* 底部操作区 */
+    .save-dock {
+      position: absolute;
+      z-index: 15;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 106px;
+      padding: 12px 18px 0;
+      background: linear-gradient(180deg, rgba(245, 247, 250, 0) 0%, rgba(245, 247, 250, 0.9) 26%, #f5f7fa 100%);
+    }
+
+    .save-button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      border-radius: 17px;
+      color: #fff;
+      background: linear-gradient(115deg, #2b7cf5 0%, #1b63dc 70%, #1455c5 100%);
+      box-shadow: 0 12px 25px rgba(31, 111, 235, 0.24);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .save-button .icon {
+      width: 16px;
+      height: 16px;
+      margin-left: 6px;
+      stroke-width: 2;
+    }
+
+    .save-caption {
+      margin-top: 5px;
+      color: #a3acb9;
+      font-size: 7.5px;
+      font-weight: 500;
+      text-align: center;
+      letter-spacing: 0.1px;
+    }
+
+    .save-dock .home-indicator {
+      bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen add-screen no-motion">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M10 7l-5 5 5 5"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8.3v.2"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5"/></symbol>
+      </defs>
+    </svg>
+
+    <div class="statusbar">
+      <span class="time">10:02</span>
+      <span class="camera-dot"></span>
+      <div class="status-icons" aria-label="网络与电量">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor" stroke="none"><rect x="0" y="7" width="2.4" height="4" rx=".7"/><rect x="4.2" y="4.8" width="2.4" height="6.2" rx=".7"/><rect x="8.4" y="2.4" width="2.4" height="8.6" rx=".7"/><rect x="12.6" y="0" width="2.4" height="11" rx=".7"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.2 4.2a9.5 9.5 0 0 1 12.6 0M3.7 6.8a6 6 0 0 1 7.6 0M6.2 9.3a2.3 2.3 0 0 1 2.6 0"/></svg>
+        <span class="battery"></span>
+      </div>
+    </div>
+
+    <div class="add-topbar">
+      <button class="back-button" aria-label="返回"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+      <span class="mode">手动录入</span>
+      <button class="cancel">取消</button>
+    </div>
+
+    <header class="add-intro">
+      <h1>添加课程</h1>
+      <p>填好上课时间与周次，就会出现在你的课表里。</p>
+    </header>
+
+    <main class="form-wrap">
+      <section class="form-section">
+        <div class="section-label"><span class="index">01</span>基本信息</div>
+        <div class="form-card">
+          <div class="field">
+            <div class="field-label">课程名称 <span class="required">必填</span></div>
+            <div class="field-value">大学物理</div>
+          </div>
+          <div class="field">
+            <div class="field-label">任课教师</div>
+            <div class="field-value">周老师</div>
+          </div>
+          <div class="field">
+            <div class="field-label">上课教室</div>
+            <div class="field-value">实验楼 C-203</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-label"><span class="index">02</span>时间安排 <span class="hint">按冬季作息计算</span></div>
+        <div class="time-card">
+          <div class="weekday-grid" aria-label="选择星期">
+            <div class="day-option">一<span class="num">MON</span></div>
+            <div class="day-option active">二<span class="num">TUE</span></div>
+            <div class="day-option">三<span class="num">WED</span></div>
+            <div class="day-option">四<span class="num">THU</span></div>
+            <div class="day-option">五<span class="num">FRI</span></div>
+            <div class="day-option">六<span class="num">SAT</span></div>
+            <div class="day-option">日<span class="num">SUN</span></div>
+          </div>
+          <div class="time-summary">
+            <div class="summary-left">
+              <div class="summary-caption"><span class="dot"></span>上课节次</div>
+              <div class="summary-period">第 5–6 节 <svg class="icon"><use href="#i-chevron"/></svg></div>
+            </div>
+            <div class="clock-box"><span>13:50</span><span class="dash"></span><span>15:35</span></div>
+          </div>
+          <div class="weather-hint"><svg class="icon"><use href="#i-sun"/></svg>当前使用冬季作息 · 10 月 1 日至次年 4 月 30 日</div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <div class="section-label"><span class="index">03</span>上课周次 <span class="hint">当前第 14 周</span></div>
+        <div class="week-card">
+          <div class="week-mode">
+            <span class="active">全学期</span>
+            <span>单周</span>
+            <span>双周</span>
+            <span>自定义</span>
+          </div>
+          <div class="week-summary">
+            <div>
+              <div class="week-range-title">第 1–16 周</div>
+              <div class="week-range-sub">全学期 · 每周二上课</div>
+            </div>
+            <div class="class-count">16 次课</div>
+          </div>
+          <div class="week-strip" aria-hidden="true">
+            <span class="week-dot on"></span><span class="week-dot on"></span><span class="week-dot on"></span><span class="week-dot on"></span>
+            <span class="week-dot on"></span><span class="week-dot on"></span><span class="week-dot on"></span><span class="week-dot on"></span>
+            <span class="week-dot on"></span><span class="week-dot on"></span><span class="week-dot on"></span><span class="week-dot on"></span>
+            <span class="week-dot on"></span><span class="week-dot on now"></span><span class="week-dot on"></span><span class="week-dot on"></span>
+          </div>
+          <div class="week-numbers">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+            <span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span class="current">14</span><span>15</span><span>16</span>
+          </div>
+        </div>
+        <div class="form-tip"><svg class="icon"><use href="#i-info"/></svg><span>支持「1-8,10-16」这类自定义周次，单双周会自动换算成具体周次。</span></div>
+      </section>
+    </main>
+
+    <div class="save-dock">
+      <button class="save-button">保存课程 <svg class="icon"><use href="#i-check"/></svg></button>
+      <div class="save-caption">只保存在这台设备上 · 不上传任何信息</div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</body>
+</html>

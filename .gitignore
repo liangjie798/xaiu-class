@@ -1,0 +1,27 @@
+# Flutter / Dart
+**/.dart_tool/
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/*.iml
+
+# Android
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+*.jks
+*.keystore
+
+# IDE
+**/.idea/
+**/.vscode/
+
+# 安装包与构建产物（走 GitHub Releases，不进仓库）
+xaiu_class_app/dist/
+*.apk
+*.aab
+
+# 系统
+.DS_Store
+Thumbs.db

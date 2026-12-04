@@ -1,0 +1,11 @@
+name: xaiu_core
+description: 西安外事学院课表应用的纯 Dart 领域层：实体、解析、布局与学期时钟。
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^4.0.0
