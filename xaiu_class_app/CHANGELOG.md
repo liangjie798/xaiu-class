@@ -1,5 +1,17 @@
 # 更新记录
 
+## v0.3.2
+
+### 修复（重要）
+
+- release 包缺少 INTERNET 权限：Flutter 模板只在 debug/profile 清单里声明了联网权限，
+  main 清单没有；导致「教务导入」在正式包里必然报 Failed host lookup（与校园网无关）
+- 已在 main 清单补上 INTERNET 与 ACCESS_NETWORK_STATE
+
+### 其他
+
+- 桌面图标名称改为「西外课表」
+
 ## v0.3.1
 
 - 优化 DNS 兜底时机：正常网络仍走系统解析（零额外延迟），仅在解析失败时使用公共 DNS

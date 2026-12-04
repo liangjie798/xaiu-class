@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 联网权限：debug/profile 清单里有，release 必须在这里声明，
+         否则所有 socket 调用都会以 Failed host lookup 失败。 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
-        android:label="xaiu_class"
+        android:label="西外课表"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
