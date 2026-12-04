@@ -10,6 +10,8 @@ import '../../core/widgets/app_background.dart';
 import '../../data/local/edu_prefs.dart';
 import '../../core/widgets/pill_chip.dart';
 import '../../providers/app_providers.dart';
+import '../../providers/auth_providers.dart';
+import '../auth/login_page.dart';
 import '../permission/permission_dialog.dart';
 import '../update/update_prompt.dart';
 
@@ -25,6 +27,7 @@ class SettingsPage extends ConsumerWidget {
     final sampleCount =
         courses.where((course) => course.source == CourseSource.sample).length;
     final backup = ref.watch(eduPrefsProvider).loadBackup();
+    final auth = ref.watch(authProvider);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -79,7 +82,45 @@ class SettingsPage extends ConsumerWidget {
                 style: TextStyle(fontSize: 13, color: context.secondaryTextColor),
               ),
               const SizedBox(height: 24),
-              const SectionLabel(index: 1, title: '学期'),
+              const SectionLabel(index: 1, title: '账号'),
+              _Card(
+                children: <Widget>[
+                  if (!auth.isLoggedIn)
+                    _Row(
+                      label: '登录账号',
+                      value: '邮箱验证码登录',
+                      trailing: '登录',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LoginPage(),
+                        ),
+                      ),
+                    )
+                  else ...<Widget>[
+                    _Row(
+                      label: '当前账号',
+                      value: auth.email ?? '',
+                    ),
+                    _divider(context),
+                    _Row(
+                      label: '注销账号',
+                      value: '删除云端数据',
+                      trailing: '注销',
+                      danger: true,
+                      onTap: () => _deleteAccount(context, ref),
+                    ),
+                    _divider(context),
+                    _Row(
+                      label: '退出登录',
+                      value: '本机课表保留',
+                      trailing: '退出',
+                      onTap: () => ref.read(authProvider.notifier).logout(),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 20),
+              const SectionLabel(index: 2, title: '学期'),
               _Card(
                 children: <Widget>[
                   _Row(
@@ -105,7 +146,7 @@ class SettingsPage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              const SectionLabel(index: 2, title: '作息'),
+              const SectionLabel(index: 3, title: '作息'),
               _Card(
                 children: <Widget>[
                   _Row(
@@ -124,7 +165,7 @@ class SettingsPage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              const SectionLabel(index: 3, title: '外观'),
+              const SectionLabel(index: 4, title: '外观'),
               _Card(
                 children: <Widget>[
                   _Row(
@@ -136,7 +177,7 @@ class SettingsPage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              const SectionLabel(index: 4, title: '数据'),
+              const SectionLabel(index: 5, title: '数据'),
               _Card(
                 children: <Widget>[
                   if (backup != null) ...<Widget>[
@@ -170,7 +211,7 @@ class SettingsPage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              const SectionLabel(index: 5, title: '关于'),
+              const SectionLabel(index: 6, title: '关于'),
               _Card(
                 children: <Widget>[
                   _Row(
@@ -194,7 +235,7 @@ class SettingsPage extends ConsumerWidget {
                     onTap: () => checkForUpdate(context, ref, manual: true),
                   ),
                   _divider(context),
-                  const _Row(label: '版本', value: '0.6.0'),
+                  const _Row(label: '版本', value: '0.7.0'),
                 ],
               ),
               const SizedBox(height: 20),
@@ -238,6 +279,49 @@ class SettingsPage extends ConsumerWidget {
         return '锁定冬季作息';
       case AppTemplateMode.summer:
         return '锁定夏季作息';
+    }
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final state = ref.read(authProvider);
+    final token = state.token;
+    if (token == null) {
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('注销账号？'),
+        content: const Text('云端账号与课表会被删除，无法恢复。本机课表不受影响。'),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('注销'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    try {
+      await ref.read(authProvider.notifier).client().deleteAccount(token);
+      await ref.read(authProvider.notifier).logout();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('账号已注销')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.toString())),
+        );
+      }
     }
   }
 
@@ -488,7 +572,7 @@ class SettingsPage extends ConsumerWidget {
         title: const Text('关于西外课表'),
         content: const SingleChildScrollView(
           child: Text(
-            '版本 0.6.0\n\n'
+            '版本 0.7.0\n\n'
             '一个为西安外事学院学生做的课表工具，非官方应用，与学校无隶属关系。\n\n'
             '本版本支持手动录入与正方教务导入；账号密码只在登录时使用，'
             '不保存、不上传，课表仅存在本机。\n\n'
