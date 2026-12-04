@@ -3,6 +3,20 @@
 > 目标：把 APK 与 latest.json 放到 OSS，App 更新时从阿里云下载，不再走 GitHub。
 > 全部在控制台完成，预计 15 分钟。
 
+## 零、你当前这个桶的状态（2026-12-04）
+
+| 项 | 当前值 | 需要改成 |
+| --- | --- | --- |
+| Bucket | xaiu-class-release | 保持 |
+| 地域 | 西南1（成都） | 保持，Endpoint 为 oss-cn-chengdu.aliyuncs.com |
+| 读写权限 | 私有 | **公共读**（否则下载 403） |
+| 版本控制 | 开通 | 可关（不影响使用，只多占存储） |
+| Bucket 域名 | xaiu-class-release.oss-cn-chengdu.aliyuncs.com | 保持 |
+
+改成公共读的路径：Bucket 概览 → 「基础设置」区块 → 读写权限右侧「设置」→ 选择「公共读」→ 勾选确认。
+
+> 公共读只暴露这个桶里的安装包和 latest.json，不要往里放用户数据、密钥或日志。
+
 ## 一、创建 Bucket
 
 1. 登录阿里云控制台，搜索「对象存储 OSS」进入。
@@ -20,7 +34,7 @@
 
 4. 创建后在「概览」页记下 Bucket 域名，例如：
 
-    https://xaiu-class-release.oss-cn-hangzhou.aliyuncs.com
+    https://xaiu-class-release.oss-cn-chengdu.aliyuncs.com
 
 ## 二、上传文件
 
@@ -35,7 +49,7 @@
     {
       "version": "0.7.2",
       "notes": "修复版本号显示；开屏后进入登录页",
-      "url": "https://xaiu-class-release.oss-cn-hangzhou.aliyuncs.com/app/xaiu-class-0.7.2-arm64-v8a.apk",
+      "url": "https://xaiu-class-release.oss-cn-chengdu.aliyuncs.com/app/xaiu-class-0.7.2-arm64-v8a.apk",
       "page_url": "https://lht574.cn/Xaiuclass/"
     }
 
@@ -84,7 +98,7 @@ url 必须填公网可访问的完整地址，App 会直接下载它。
 
     ossutil config
     # 输入 AccessKey ID、Secret、Endpoint：
-    # oss-cn-hangzhou.aliyuncs.com
+    # oss-cn-chengdu.aliyuncs.com
 
 3. 上传：
 
@@ -98,7 +112,7 @@ url 必须填公网可访问的完整地址，App 会直接下载它。
 在 app/lib/core/config/app_config.dart 填入：
 
     static const String updateManifestUrl =
-        'https://xaiu-class-release.oss-cn-hangzhou.aliyuncs.com/latest.json';
+        'https://xaiu-class-release.oss-cn-chengdu.aliyuncs.com/latest.json';
 
 重新打包后，客户端优先读 OSS，失败再回退 GitHub。
 
