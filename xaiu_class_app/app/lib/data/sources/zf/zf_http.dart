@@ -26,13 +26,16 @@ class ZfHttpAdapter extends IOHttpClientAdapter {
     if (proxyHost != null && proxyPort != null) {
       return Socket.startConnect(proxyHost, proxyPort);
     }
-    String? address;
     try {
-      address = await UdpDnsResolver.instance.lookup(uri.host);
-    } catch (_) {
-      address = null;
+      // 正常网络：交给系统解析，零额外延迟
+      return await Socket.startConnect(uri.host, uri.port);
+    } on SocketException {
+      // 解析失败（Failed host lookup）时才走公共 DNS 兜底
+      final address = await UdpDnsResolver.instance.lookup(uri.host);
+      if (address == null) {
+        rethrow;
+      }
+      return Socket.startConnect(address, uri.port);
     }
-    final target = address ?? uri.host;
-    return Socket.startConnect(target, uri.port);
   }
 }

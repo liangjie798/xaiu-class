@@ -61,3 +61,9 @@
 ## 许可
 
 个人学习项目，代码可参考；学校名称与标识归学校所有。
+## 发版
+
+    powershell -ExecutionPolicy Bypass -File scripts/release.ps1 -Version 0.4.0 -Notes "更新说明"
+
+脚本会：构建三个 ABI 的 APK → 清空 dist 只保留当前版本 → 创建 GitHub Release 并上传 → 只保留最近 2 个 Release。
+需要 Windows 凭据管理器里已有 GitHub 令牌（执行过一次 git push 即可）。

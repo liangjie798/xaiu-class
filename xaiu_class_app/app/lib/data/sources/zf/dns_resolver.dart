@@ -32,12 +32,18 @@ class UdpDnsResolver {
       return null;
     }
     for (final server in _servers) {
-      for (final type in <int>[1, 28]) {
-        final address = await _queryAddress(server, host, type);
-        if (address != null) {
-          _cache[host] = address;
-          return address;
-        }
+      final address = await _queryAddress(server, host, 1);
+      if (address != null) {
+        _cache[host] = address;
+        return address;
+      }
+    }
+    // IPv4 全部失败时，再试一次 IPv6
+    for (final server in _servers.take(2)) {
+      final address = await _queryAddress(server, host, 28);
+      if (address != null) {
+        _cache[host] = address;
+        return address;
       }
     }
     return null;
@@ -69,7 +75,7 @@ class UdpDnsResolver {
       });
 
       final response = await completer.future.timeout(
-        const Duration(milliseconds: 2500),
+        const Duration(milliseconds: 1500),
         onTimeout: () => null,
       );
       if (response == null) {
