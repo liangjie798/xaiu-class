@@ -29,3 +29,6 @@ Thumbs.db
 # 第三方安装包 / 附件，绝不入库
 *.apk.*
 base.apk*
+
+# 构建日志
+*.log

@@ -3,6 +3,8 @@
          否则所有 socket 调用都会以 Failed host lookup 失败。 -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- 应用内更新：下载 APK 后调用系统安装器 -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="西外课表"
         android:name="${applicationName}"

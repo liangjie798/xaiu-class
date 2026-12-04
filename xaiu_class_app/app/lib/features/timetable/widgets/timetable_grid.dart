@@ -90,12 +90,6 @@ class TimetableGrid extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          ..._buildTodayColumn(
-                            context,
-                            columnWidth,
-                            rowHeight,
-                            totalPeriods,
-                          ),
                           ..._buildWeekendHint(
                             context,
                             blocks,
@@ -120,26 +114,6 @@ class TimetableGrid extends ConsumerWidget {
         );
       },
     );
-  }
-
-  List<Widget> _buildTodayColumn(
-    BuildContext context,
-    double columnWidth,
-    double rowHeight,
-    int periods,
-  ) {
-    final today = DateTime.now().weekday;
-    return <Widget>[
-      Positioned(
-        left: _timeAxisWidth + (today - 1) * columnWidth,
-        top: 0,
-        width: columnWidth,
-        height: rowHeight * periods,
-        child: IgnorePointer(
-          child: Container(color: context.primaryTintColor),
-        ),
-      ),
-    ];
   }
 
   List<Widget> _buildWeekendHint(
@@ -286,8 +260,10 @@ class _HeaderRow extends StatelessWidget {
               weekdayShortName(weekday),
               style: TextStyle(
                 fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: context.secondaryTextColor,
+                fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                color: isToday
+                    ? AppPalette.primary
+                    : context.secondaryTextColor,
               ),
             ),
             const SizedBox(height: 4),

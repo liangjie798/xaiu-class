@@ -6,14 +6,40 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/context_ext.dart';
 import '../../providers/app_providers.dart';
 import '../settings/settings_page.dart';
+import '../update/update_prompt.dart';
 import '../today/today_page.dart';
 import '../timetable/timetable_page.dart';
 
-class HomeShell extends ConsumerWidget {
+class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<HomeShell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeCheckUpdate());
+  }
+
+  Future<void> _maybeCheckUpdate() async {
+    final preferences = ref.read(sharedPreferencesProvider);
+    final lastCheck = preferences.getInt('update.last_check') ?? 0;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - lastCheck < 24 * 60 * 60 * 1000) {
+      return;
+    }
+    await preferences.setInt('update.last_check', now);
+    if (!mounted) {
+      return;
+    }
+    await checkForUpdate(context, ref);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tab = ref.watch(homeTabProvider);
     return Scaffold(
       backgroundColor: context.pageBottomColor,
@@ -138,7 +164,11 @@ class _NavItem extends StatelessWidget {
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 12, vertical: 9),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFFEFF5FF) : Colors.transparent,
+            color: selected
+                ? (context.isDarkMode
+                    ? Colors.white
+                    : const Color(0xFFEFF5FF))
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -147,7 +177,11 @@ class _NavItem extends StatelessWidget {
               Icon(
                 selected ? item.active : item.icon,
                 size: 20,
-                color: selected ? AppPalette.primary : context.faintTextColor,
+                color: selected
+                    ? (context.isDarkMode
+                        ? AppPalette.primaryDeep
+                        : AppPalette.primary)
+                    : context.faintTextColor,
               ),
               AnimatedSize(
                 duration: const Duration(milliseconds: 220),
@@ -157,10 +191,12 @@ class _NavItem extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 6),
                         child: Text(
                           item.label,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppPalette.primary,
+                            color: context.isDarkMode
+                                ? AppPalette.primaryDeep
+                                : AppPalette.primary,
                           ),
                         ),
                       )

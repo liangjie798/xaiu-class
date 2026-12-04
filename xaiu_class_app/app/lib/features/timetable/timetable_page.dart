@@ -9,6 +9,18 @@ import '../../providers/app_providers.dart';
 import 'widgets/timetable_grid.dart';
 import 'widgets/week_switcher.dart';
 
+String _shortSemester(String? name) {
+  if (name == null || name.isEmpty) {
+    return '未设置学期';
+  }
+  final match = RegExp(r'(\d{4})-(\d{4}).*?第([一二三])学期').firstMatch(name);
+  if (match == null) {
+    return name.length > 14 ? name.substring(0, 14) : name;
+  }
+  final index = <String>['一', '二', '三'].indexOf(match.group(3)!) + 1;
+  return match.group(1)! + '-' + match.group(2)! + ' · 第' + index.toString() + '学期';
+}
+
 class TimetablePage extends ConsumerWidget {
   const TimetablePage({super.key});
 
@@ -59,7 +71,7 @@ class TimetablePage extends ConsumerWidget {
                     const Spacer(),
                     Flexible(
                       child: Text(
-                        semester?.name ?? '未设置学期',
+                        _shortSemester(semester?.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

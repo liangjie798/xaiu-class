@@ -28,7 +28,7 @@ class WeekCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final range = startDate == null || endDate == null
         ? '学期起始日期未设置'
-        : shortDate(startDate!) + '  —  ' + shortDate(endDate!);
+        : shortDate(startDate!) + ' — ' + shortDate(endDate!);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       decoration: BoxDecoration(
@@ -93,7 +93,9 @@ class WeekCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      range + ' · 共 ' + totalWeeks.toString() + ' 个教学周',
+                      range + ' · ' + totalWeeks.toString() + ' 周',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
                         color: context.secondaryTextColor,
